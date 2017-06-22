@@ -8,11 +8,12 @@ import org.apache.commons.dbcp2.DriverManagerConnectionFactory;
 import org.apache.commons.dbcp2.PoolingDriver;
 import org.apache.commons.pool2.ObjectPool;
 
-import static com.research.demo.toolkit.Config.DBCP2_POOL_DRIVER;
-
-
+/**
+ * @author simba
+ *
+ */
 public class PoolConnectionFactory {
-    public static final String DBCP_DRIVER = DBCP2_POOL_DRIVER;
+    public static final String DBCP_DRIVER = "org.apache.commons.dbcp2.PoolingDriver";
     public static Class dirverClass;
     private static PoolingDriver driver;
 

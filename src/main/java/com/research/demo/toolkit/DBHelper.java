@@ -12,11 +12,17 @@ import org.apache.commons.dbutils.QueryRunner;
 import org.apache.commons.dbutils.handlers.MapListHandler;
 import org.apache.commons.pool2.impl.GenericObjectPool;
 
-import static com.research.demo.toolkit.Config.DB_DRIVER;
 
+/**
+ *
+ * 连接数据库的综合类。
+ * 依赖jar包：commons.dbcp2-2.1.1，commons.dbutils-1.6，commons.pool2-2.4.2包。
+ *
+ * @author simba
+ * @date 2017年06月18日
+ */
 
 class DBHelper {
-
     private String dri = null;
     private String url = null;
     private String username = null;
@@ -82,7 +88,7 @@ class DBHelper {
      * @return List<Map<String,Object>>
      * @throws SQLException
      */
-    public List<Map<String, Object>> query(String sql, Object... param) throws SQLException {
+    public List<Map<String, Object>> query(String sql, Object[] param) throws SQLException {
         List<Map<String, Object>> results = null;
         Connection conn = null;
         try {
@@ -117,6 +123,7 @@ class DBHelper {
         return rows;
     }
 
+
     /**
      * 执行含参数的sql语句
      *
@@ -127,12 +134,26 @@ class DBHelper {
      * @return 返回受影响的行
      * @throws Exception
      */
-    public int execute(String sql, Object... params) throws SQLException {
+    public int execute(String sql, Object[] params) throws SQLException {
         Connection conn = getConnection();
         int rows = 0;
         try {
             QueryRunner qr = new QueryRunner();
             rows = qr.update(conn, sql, params);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            Close(conn);
+        }
+        return rows;
+    }
+
+    public int[] batch(String sql, Object[][] params)  throws SQLException {
+        Connection conn = getConnection();
+        int[] rows = null;
+        try {
+            QueryRunner qr = new QueryRunner();
+            rows = qr.batch(conn, sql, params);
         } catch (SQLException e) {
             e.printStackTrace();
         } finally {
@@ -148,9 +169,6 @@ class DBHelper {
      * @throws SQLException
      */
     private void Close(Connection conn) throws SQLException {
-        if (conn != null) {
-            conn.close();
-        }
         DbUtils.closeQuietly(conn);
     }
 
@@ -170,7 +188,7 @@ class DBHelper {
         try {
             // 1. Register the Driver to the jbdc.driver java property
             PoolConnectionFactory
-                    .registerJDBCDriver(DB_DRIVER);
+                    .registerJDBCDriver(dri);
             // 2. Create the Connection Factory (DriverManagerConnectionFactory)
             ConnectionFactory connectionFactory = PoolConnectionFactory
                     .getConnFactory(url, username, password);
